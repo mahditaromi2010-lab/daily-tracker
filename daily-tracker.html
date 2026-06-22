@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker | برنامه روزانه فاطمه </title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --accent: #58a6ff;
+            --green: #238636;
+            --done: #0d419d;
+            --danger: #f85149;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: var(--accent);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+        .subtitle { margin-bottom: 20px; color: #8b949e; }
+        .controls {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn.save { background: var(--green); }
+        .btn.clear { background: var(--danger); }
+        .category-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .category-title {
+            color: var(--accent);
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+        }
+        .habit-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .habit-btn {
+            background: #30363d;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: 0.2s;
+            flex-grow: 1;
+            text-align: right;
+        }
+        .habit-btn.done {
+            background: var(--done);
+            border-color: var(--accent);
+            color: white;
+            text-decoration: line-through;
+        }
+        .habit-btn:hover { filter: brightness(1.2); }
+        .add-habit {
+            background: transparent;
+            border: 1px dashed var(--border);
+            color: #8b949e;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            flex-grow: 1;
+            text-align: center;
+        }
+        .add-habit:hover { border-color: var(--accent); color: var(--accent); }
+        footer { text-align: center; margin-top: 30px; color: #8b949e; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h1>📋 عادت‌ساز روزانه – فاطمه </h1>
+    <p class="subtitle">هر روز صبح باز کن و تیک بزن. عصر دکمه ذخیره رو بزن.</p>
+
+    <div class="controls">
+        <button class="btn save" onclick="saveAll()">💾 ذخیره وضعیت امروز</button>
+        <button class="btn" onclick="loadAll()">📂 بارگذاری آخرین وضعیت</button>
+        <button class="btn clear" onclick="clearAll()">🗑️ پاک کردن تیک‌ها</button>
+        <span style="margin-right:auto; color:#8b949e;">تاریخ: <span id="today-date"></span></span>
+    </div>
+
+    <div id="categories-container"></div>
+
+    <footer>زندگی منظم، ذهن منظم. ساخته شده برای فاطمه </footer>
+
+    <script>
+        // ========================
+        // تاریخ امروز
+        // ========================
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('today-date').textContent = now.toLocaleDateString('fa-IR', options);
+
+        // ========================
+        // داده‌های پیش‌فرض عادت‌ها
+        // ========================
+        const categories = [
+            {
+                name: '😴 خواب و استراحت',
+                habits: [
+                    'خواب شبانه (۷-۸ ساعت)',
+                    'بیدار شدن قبل از ۸ صبح',
+                    'نخوابیدن بعد از ظهر',
+                    'خاموش کردن گوشی ۳۰ دقیقه قبل از خواب',
+                ]
+            },
+            {
+                name: '💻 کار  ',
+                habits: [
+                   
+                ]
+            },
+            {
+                name: '🏃 فعالیت بدنی',
+                habits: [
+                    'پیاده‌روی یا ورزش (حداقل ۳۰ دقیقه)',
+                    'حرکات کششی پشت میز',
+                    'دوش گرفتن',
+                ]
+            },
+            {
+                name: '🍎 تغذیه',
+                habits: [
+                    'صبحانه سالم',
+                    'ناهار',
+                    'شام',
+                    'نوشیدن ۸ لیوان آب',
+                    'عدم مصرف فست‌فود / نوشابه',
+                ]
+            },
+            {
+                name: '📵 عادت‌های دیجیتال',
+                habits: [
+                    'عدم چک کردن بی‌هدف شبکه‌های اجتماعی',
+                    'محدود کردن یوتیوب / اینستاگرام',
+                    'زمان استراحت از صفحه نمایش',
+                ]
+            },
+            {
+                name: '🧹 کارهای شخصی',
+                habits: [
+                    'مرتب کردن میز و اتاق',
+                    'برنامه‌ریزی روز بعد',
+                    'انجام کارهای عقب‌افتاده',
+                ]
+            }
+        ];
+
+        // ========================
+        // ساخت رابط کاربری
+        // ========================
+        const container = document.getElementById('categories-container');
+        const allButtons = [];
+
+        categories.forEach((cat, catIndex) => {
+            const box = document.createElement('div');
+            box.className = 'category-box';
+
+            const title = document.createElement('div');
+            title.className = 'category-title';
+            title.textContent = cat.name;
+            box.appendChild(title);
+
+            cat.habits.forEach((habitText, habitIndex) => {
+                const row = document.createElement('div');
+                row.className = 'habit-row';
+
+                const btn = document.createElement('button');
+                btn.className = 'habit-btn';
+                btn.textContent = habitText;
+                btn.dataset.cat = catIndex;
+                btn.dataset.habit = habitIndex;
+                btn.addEventListener('click', () => btn.classList.toggle('done'));
+                row.appendChild(btn);
+                box.appendChild(row);
+                allButtons.push(btn);
+            });
+
+            // دکمه اضافه کردن عادت سفارشی
+            const addRow = document.createElement('div');
+            addRow.className = 'habit-row';
+            const addBtn = document.createElement('button');
+            addBtn.className = 'add-habit';
+            addBtn.textContent = '+ افزودن عادت سفارشی';
+            addBtn.addEventListener('click', () => {
+                const newHabit = prompt('عادت جدید رو وارد کن:');
+                if (newHabit && newHabit.trim()) {
+                    const row = document.createElement('div');
+                    row.className = 'habit-row';
+                    const b = document.createElement('button');
+                    b.className = 'habit-btn';
+                    b.textContent = newHabit.trim();
+                    b.dataset.cat = catIndex;
+                    b.dataset.habit = cat.habits.length;
+                    b.addEventListener('click', () => b.classList.toggle('done'));
+                    row.appendChild(b);
+                    addRow.before(row);
+                    allButtons.push(b);
+                    cat.habits.push(newHabit.trim()); // به داده اصلی اضافه کن
+                }
+            });
+            addRow.appendChild(addBtn);
+            box.appendChild(addRow);
+
+            container.appendChild(box);
+        });
+
+        // ========================
+        // ذخیره و بارگذاری
+        // ========================
+        function getData() {
+            return allButtons.map(btn => ({
+                cat: btn.dataset.cat,
+                habit: btn.dataset.habit,
+                done: btn.classList.contains('done')
+            }));
+        }
+
+        function saveAll() {
+            const data = getData();
+            const key = 'daily-tracker-' + now.toISOString().split('T')[0];
+            localStorage.setItem(key, JSON.stringify(data));
+            alert('✅ وضعیت امروز ذخیره شد.');
+        }
+
+        function loadAll() {
+            const key = 'daily-tracker-' + now.toISOString().split('T')[0];
+            const raw = localStorage.getItem(key);
+            if (!raw) { alert('هنوز چیزی برای امروز ذخیره نشده.'); return; }
+            const data = JSON.parse(raw);
+            allButtons.forEach(btn => {
+                const match = data.find(d => d.cat === btn.dataset.cat && d.habit === btn.dataset.habit);
+                if (match && match.done) btn.classList.add('done');
+                else btn.classList.remove('done');
+            });
+        }
+
+        function clearAll() {
+            if (confirm('همه تیک‌های امروز پاک بشن؟')) {
+                allButtons.forEach(b => b.classList.remove('done'));
+                const key = 'daily-tracker-' + now.toISOString().split('T')[0];
+                localStorage.removeItem(key);
+            }
+        }
+
+        // بارگذاری خودکار در صورت وجود
+        loadAll();
+    </script>
+</body>
+</html> 
